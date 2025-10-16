@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rick and Morty</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="shadow">
+    <div class="container-logo">
+      <img src="assets/Bocanada.jpg" alt="" >
+    </div>
+    <div>Nombre</div>
+     <button id="btn-dark-mode">Modo oscuro</button>
+  </header>
+
+  <section class="Main-container">
+    <p>ACTIVE THEORY TEAM</p>
+    <h1>RICK AND MORTY</h1>
+    <span>TELEVISION AND FILM</span>
+  </section>
+
+  <div class="search">
+    <input id="input-busqueda" class="shadow" type="text" placeholder="Buscar persona" />
+    <button id="btn-buscar">Buscar</button>
+  </div>
+
+  <div id="personajes"></div>
+  <script>
+    let info_page=null
+    function renderloader(){
+      const contenedor=document.getElementById('personajes')
+      const loader=document.createElement('div')
+      loader.setAttribute('id','loader')
+      loader.appendChild(document.createTextNode('cargando'))
+      contenedor.appendChild(loader)
+    }
+    function hiddenloader(){
+      const contenedor=document.getElementById('personajes')
+      const loader=document.getElementById('loader')
+      contenedor.removeChild(loader)
+    }
+    const personajesContenedor = document.getElementById("personajes");
+
+    async function obtener_personajes(nombre = "") {
+      let url = "https://rickandmortyapi.com/api/character";
+      if (nombre) {
+        url += `/?name=${nombre}`;
+      }
+        
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+        const personajes = data.results;
+
+        personajesContenedor.innerHTML = "";
+
+        personajes.forEach((personaje) => {
+          const div = document.createElement("div");
+          div.innerHTML = `
+            <h3>${personaje.name}</h3>
+            <img src="${personaje.image}" alt="${personaje.name}" />
+          `;
+          personajesContenedor.appendChild(div);
+        });
+      } catch (error) {
+        personajesContenedor.innerHTML = "<p>No se encontró ningún personaje.</p>";
+        console.error("Error al buscar personajes:", error);
+      }
+    }
+
+    obtener_personajes();
+renderloader();
+    const botonBuscar = document.getElementById("btn-buscar");
+    const inputBusqueda = document.getElementById("input-busqueda");
+
+    botonBuscar.addEventListener("click", () => {
+      const nombre = inputBusqueda.value.trim();
+      obtener_personajes(nombre);
+    });
+  hiddenloader();
+    const darkModeButton = document.getElementById("btn-dark-mode");
+
+    darkModeButton.addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+
+      if (document.body.classList.contains("dark-mode")) {
+        darkModeButton.textContent = "Modo luz";    
+      } else {
+        darkModeButton.textContent = "Modo oscuro";
+      }
+    });
+  </script>
+</body>
+</html>
